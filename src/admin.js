@@ -8,8 +8,15 @@ import {
 } from './data/storeData.js';
 
 let state = null;
+let dashboardInitialized = false;
 let toastTimer = 0;
 
+const loginSection = document.getElementById('admin-login');
+const loginForm = document.getElementById('login-form');
+const loginAlert = document.getElementById('login-alert');
+const loginSubmitBtn = document.getElementById('btn-login-submit');
+const adminApp = document.getElementById('admin-app');
+const userLabelEl = document.getElementById('admin-user-label');
 const statusEl = document.getElementById('save-status');
 const toastEl = document.getElementById('admin-toast');
 
@@ -20,13 +27,40 @@ function showToast(msg) {
   clearTimeout(toastTimer);
   toastTimer = window.setTimeout(() => {
     toastEl.hidden = true;
-  }, 2600);
+  }, 3000);
+}
+
+function showLoginAlert(msg, isInfo = false) {
+  if (!loginAlert) return;
+  loginAlert.textContent = msg;
+  loginAlert.classList.toggle('is-info', isInfo);
+  loginAlert.hidden = !msg;
 }
 
 function setStatus(hasDraft, message) {
   if (!statusEl) return;
-  statusEl.textContent = message || (hasDraft ? 'Unsaved / Local draft active' : 'Matches published data');
+  statusEl.textContent = message || (hasDraft ? 'Local draft active' : 'Matches published data');
   statusEl.classList.toggle('is-draft', Boolean(hasDraft));
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function escapeAttr(str) {
+  return escapeHtml(str).replace(/"/g, '&quot;');
+}
+
+function val(id) {
+  return document.getElementById(id)?.value ?? '';
+}
+
+function setVal(id, v) {
+  const el = document.getElementById(id);
+  if (el) el.value = v ?? '';
 }
 
 function bindTabs() {
@@ -41,15 +75,6 @@ function bindTabs() {
       });
     });
   });
-}
-
-function val(id) {
-  return document.getElementById(id)?.value ?? '';
-}
-
-function setVal(id, v) {
-  const el = document.getElementById(id);
-  if (el) el.value = v ?? '';
 }
 
 function fillContactAndHero() {
@@ -196,7 +221,7 @@ function renderProducts() {
     el.querySelector('[data-del-prod]').addEventListener('click', () => {
       state.products.splice(idx, 1);
       renderProducts();
-      setStatus(true, 'Item removed — click Save Preview');
+      setStatus(true, 'Item removed — save or publish');
     });
 
     el.querySelector('[data-p="name"]').addEventListener('input', (e) => {
@@ -280,7 +305,7 @@ function renderReviews() {
     el.querySelector('[data-del-rev]').addEventListener('click', () => {
       state.googleReviews.items.splice(idx, 1);
       renderReviews();
-      setStatus(true, 'Review removed — click Save Preview');
+      setStatus(true, 'Review removed — save or publish');
     });
     el.querySelector('[data-r="author"]').addEventListener('input', (e) => {
       rev.author = e.target.value;
@@ -306,25 +331,65 @@ function renderReviews() {
   });
 }
 
-function escapeHtml(str) {
-  return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
-}
-
-function escapeAttr(str) {
-  return escapeHtml(str).replace(/"/g, '&quot;');
-}
-
-function handleSave() {
+function handleSavePreview() {
   collectTopFields();
   saveLocalOverrides(state);
-  setStatus(true, 'Preview saved in this browser');
-  showToast('Saved! Open "View Website" to preview your changes.');
+  setStatus(true, 'Preview saved locally');
+  showToast('Saved preview! Open "View Website" to check it.');
 }
 
-async function init() {
+async function handlePublishLive() {
+  collectTopFields();
+  const btn = document.getElementById('btn-publish-live');
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = 'Publishing…';
+  }
+  try {
+    const res = await fetch('/api/admin-data', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify(state),
+    });
+    const body = await res.json().catch(() => ({}));
+    if (res.status === 401) {
+      showLoginView('Your session expired. Please sign in again.');
+      return;
+    }
+    if (!res.ok) {
+      showToast(body.error || 'Could not publish live. Check Vercel env vars.');
+      return;
+    }
+    saveLocalOverrides(state);
+    setStatus(false, 'Published to GitHub');
+    showToast(body.message || 'Published! Vercel is redeploying.');
+  } catch {
+    showToast('Publish endpoint unreachable. Use Download JSON to update manually.');
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = 'Publish Live Now';
+    }
+  }
+}
+
+function showLoginView(message = '', isInfo = false) {
+  document.title = 'Admin Login — Cake Avenue Karuna Sweets';
+  if (adminApp) adminApp.hidden = true;
+  if (loginSection) loginSection.hidden = false;
+  showLoginAlert(message, isInfo);
+}
+
+async function showDashboard(username = 'admin') {
+  document.title = 'Admin Dashboard — Cake Avenue Karuna Sweets';
+  if (loginSection) loginSection.hidden = true;
+  if (adminApp) adminApp.hidden = false;
+  if (userLabelEl) userLabelEl.textContent = `Signed in as ${username}`;
+
+  if (dashboardInitialized) return;
+  dashboardInitialized = true;
+
   bindTabs();
   const loaded = await loadActiveSiteData();
   state = loaded.data;
@@ -341,8 +406,18 @@ async function init() {
     }
   });
 
-  document.getElementById('btn-save-top')?.addEventListener('click', handleSave);
-  document.querySelectorAll('[data-save]').forEach((btn) => btn.addEventListener('click', handleSave));
+  document.getElementById('btn-save-top')?.addEventListener('click', handleSavePreview);
+  document.querySelectorAll('[data-save]').forEach((btn) => btn.addEventListener('click', handleSavePreview));
+  document.getElementById('btn-publish-live')?.addEventListener('click', handlePublishLive);
+
+  document.getElementById('btn-logout')?.addEventListener('click', async () => {
+    try {
+      await fetch('/api/admin-auth', { method: 'DELETE', credentials: 'same-origin' });
+    } catch {
+      // Ignore network errors on logout
+    }
+    showLoginView('Signed out safely.', true);
+  });
 
   document.getElementById('btn-add-product')?.addEventListener('click', () => {
     state.products.push({
@@ -366,7 +441,7 @@ async function init() {
       tag: 'Glass Counter',
     });
     renderProducts();
-    setStatus(true, 'New item added — click Save Preview');
+    setStatus(true, 'New item added — save or publish');
     showToast('Added new item at the bottom of the list');
   });
 
@@ -379,7 +454,7 @@ async function init() {
       ratingOnly: false,
     });
     renderReviews();
-    setStatus(true, 'New review added — click Save Preview');
+    setStatus(true, 'New review added — save or publish');
   });
 
   document.getElementById('btn-download-json')?.addEventListener('click', () => {
@@ -429,4 +504,77 @@ async function init() {
   });
 }
 
-init();
+async function checkSessionOnLoad() {
+  try {
+    const res = await fetch('/api/admin-auth', { credentials: 'same-origin', cache: 'no-store' });
+    const ct = res.headers.get('content-type') || '';
+    if (!res.ok || !ct.includes('application/json')) {
+      showLoginView(
+        'Server authentication endpoint (/api/admin-auth) is only active on Vercel deployments. Configure ADMIN_PASSWORD and ADMIN_SESSION_SECRET in Vercel Environment Variables.',
+        true
+      );
+      return;
+    }
+    const data = await res.json();
+    if (!data.configured) {
+      showLoginView(
+        'Setup required: add ADMIN_PASSWORD (min 6 chars) and ADMIN_SESSION_SECRET (min 16 chars) in Vercel → Project Settings → Environment Variables, then redeploy.',
+        true
+      );
+      return;
+    }
+    if (data.authenticated) {
+      await showDashboard(data.username || 'admin');
+    } else {
+      showLoginView('');
+    }
+  } catch {
+    showLoginView(
+      'Unable to reach /api/admin-auth. Make sure this site is deployed on Vercel with ADMIN_PASSWORD and ADMIN_SESSION_SECRET configured.',
+      true
+    );
+  }
+}
+
+loginForm?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const username = val('login-username').trim();
+  const password = val('login-password');
+  showLoginAlert('');
+  if (loginSubmitBtn) {
+    loginSubmitBtn.disabled = true;
+    loginSubmitBtn.textContent = 'Signing in…';
+  }
+  try {
+    const res = await fetch('/api/admin-auth', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify({ username, password }),
+    });
+    const ct = res.headers.get('content-type') || '';
+    if (!ct.includes('application/json')) {
+      showLoginAlert(
+        'Authentication backend (/api/admin-auth) is not running on this host. Deploy to Vercel with ADMIN_PASSWORD and ADMIN_SESSION_SECRET set.',
+        true
+      );
+      return;
+    }
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      showLoginAlert(body.error || 'Invalid username or password.');
+      return;
+    }
+    setVal('login-password', '');
+    await showDashboard(body.username || username || 'admin');
+  } catch {
+    showLoginAlert('Network error while signing in. Please try again.');
+  } finally {
+    if (loginSubmitBtn) {
+      loginSubmitBtn.disabled = false;
+      loginSubmitBtn.textContent = 'Sign In';
+    }
+  }
+});
+
+checkSessionOnLoad();
