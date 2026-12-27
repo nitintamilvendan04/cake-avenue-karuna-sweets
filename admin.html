@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Editor — Cake Avenue Karuna Sweets</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script type="module" crossorigin src="./assets/admin-KiL23J05.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/storeData-CWIDweAE.js">
+    <link rel="stylesheet" crossorigin href="./assets/admin-qH5Vo6no.css">
+  </head>
+  <body>
+    <header class="admin-header">
+      <div class="admin-header-inner">
+        <div class="admin-brand">
+          <strong>Cake Avenue Karuna Sweets — Admin</strong>
+          <small>Edit shop details, catalogue items, good words &amp; Google reviews</small>
+        </div>
+        <div class="admin-top-actions">
+          <span class="status-pill" id="save-status">Loaded default site data</span>
+          <button type="button" class="btn btn-gold" id="btn-save-top">Save Preview</button>
+          <a href="./index.html" class="btn btn-ghost">View Website &nearr;</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="admin-wrap">
+      <div class="admin-notice">
+        <strong>How saving works on GitHub Pages:</strong> Clicking <strong>Save Preview</strong> saves your edits in this browser right away so you can check them on <strong>View Website</strong>. Because GitHub Pages is static (no server), your public site is never altered by strangers — to publish updates for <em>all</em> visitors, go to <strong>Publish &amp; Backup</strong>, download <code>site-data.json</code>, and replace <code>public/data/site-data.json</code> in your GitHub repo.
+      </div>
+
+      <nav class="admin-tabs" role="tablist" aria-label="Admin sections">
+        <button type="button" class="tab-btn is-active" data-tab="contact">Shop &amp; Contact</button>
+        <button type="button" class="tab-btn" data-tab="content">Hero &amp; Good Words</button>
+        <button type="button" class="tab-btn" data-tab="products">Catalogue Items</button>
+        <button type="button" class="tab-btn" data-tab="reviews">Google Reviews</button>
+        <button type="button" class="tab-btn" data-tab="publish">Publish &amp; Backup</button>
+      </nav>
+
+      <!-- Tab 1: Shop & Contact -->
+      <section class="panel" data-panel="contact">
+        <h2>Shop Details &amp; Contact</h2>
+        <p class="panel-sub">Update your brand name, address, phone number, hours, and Google link.</p>
+        <div class="form-grid">
+          <div class="field">
+            <label for="f-brand-name">Shop Name</label>
+            <input id="f-brand-name" type="text" />
+          </div>
+          <div class="field">
+            <label for="f-brand-sub">Subtitle / Area</label>
+            <input id="f-brand-sub" type="text" />
+          </div>
+          <div class="field full">
+            <label for="f-top-strip">Top Announcement Strip</label>
+            <input id="f-top-strip" type="text" />
+          </div>
+          <div class="field">
+            <label for="f-addr1">Address Line 1</label>
+            <input id="f-addr1" type="text" />
+          </div>
+          <div class="field">
+            <label for="f-addr2">Address Line 2</label>
+            <input id="f-addr2" type="text" />
+          </div>
+          <div class="field">
+            <label for="f-addr3">City / PIN / Plus Code</label>
+            <input id="f-addr3" type="text" />
+          </div>
+          <div class="field">
+            <label for="f-phone">Phone Number</label>
+            <input id="f-phone" type="text" placeholder="090430 84545" />
+          </div>
+          <div class="field">
+            <label for="f-hours">Opening Hours</label>
+            <input id="f-hours" type="text" placeholder="Daily: 8:30 AM – 10:00 PM" />
+          </div>
+          <div class="field">
+            <label for="f-hours-note">Hours Note (optional)</label>
+            <input id="f-hours-note" type="text" />
+          </div>
+          <div class="field full">
+            <label for="f-maps-url">Google Share / Reviews Link</label>
+            <input id="f-maps-url" type="url" />
+          </div>
+          <div class="field full">
+            <label for="f-map-embed">Google Maps Embed URL</label>
+            <input id="f-map-embed" type="url" />
+          </div>
+        </div>
+        <div class="section-actions">
+          <button type="button" class="btn btn-crimson" data-save>Save Preview</button>
+        </div>
+      </section>
+
+      <!-- Tab 2: Hero & Good Words -->
+      <section class="panel" data-panel="content" hidden>
+        <h2>Hero Text &amp; Good Words</h2>
+        <p class="panel-sub">Edit the headline, intro paragraph, and the 3 Good Words cards.</p>
+        <div class="form-grid">
+          <div class="field full">
+            <label for="f-hero-eyebrow">Hero Small Top Label</label>
+            <input id="f-hero-eyebrow" type="text" />
+          </div>
+          <div class="field full">
+            <label for="f-hero-heading">Hero Main Heading</label>
+            <input id="f-hero-heading" type="text" />
+          </div>
+          <div class="field full">
+            <label for="f-hero-lead">Hero Description</label>
+            <textarea id="f-hero-lead"></textarea>
+          </div>
+        </div>
+
+        <h2 style="margin-top: 28px;">Good Words Cards</h2>
+        <p class="panel-sub">Edit the three short welcome messages on the crimson band.</p>
+        <div class="item-list" id="goodwords-list"></div>
+
+        <div class="section-actions">
+          <button type="button" class="btn btn-crimson" data-save>Save Preview</button>
+        </div>
+      </section>
+
+      <!-- Tab 3: Catalogue Items -->
+      <section class="panel" data-panel="products" hidden>
+        <div class="edit-card-head">
+          <div>
+            <h2>Catalogue Items</h2>
+            <p class="panel-sub" style="margin-bottom: 0;">Add, edit, or remove sweets, savouries, snacks, and cakes.</p>
+          </div>
+          <button type="button" class="btn btn-crimson" id="btn-add-product">+ Add New Item</button>
+        </div>
+        <div class="item-list" id="products-list"></div>
+        <div class="section-actions">
+          <button type="button" class="btn btn-crimson" data-save>Save Preview</button>
+        </div>
+      </section>
+
+      <!-- Tab 4: Google Reviews -->
+      <section class="panel" data-panel="reviews" hidden>
+        <div class="edit-card-head">
+          <div>
+            <h2>Google Reviews</h2>
+            <p class="panel-sub" style="margin-bottom: 0;">Update your rating, total review count, and real customer reviews.</p>
+          </div>
+          <button type="button" class="btn btn-crimson" id="btn-add-review">+ Add Review</button>
+        </div>
+
+        <div class="form-grid" style="margin-bottom: 18px;">
+          <div class="field">
+            <label for="f-rev-rating">Overall Rating (out of 5)</label>
+            <input id="f-rev-rating" type="number" step="0.1" min="0" max="5" />
+          </div>
+          <div class="field">
+            <label for="f-rev-count">Total Review Count</label>
+            <input id="f-rev-count" type="number" step="1" min="0" />
+          </div>
+        </div>
+
+        <div class="item-list" id="reviews-list"></div>
+        <div class="section-actions">
+          <button type="button" class="btn btn-crimson" data-save>Save Preview</button>
+        </div>
+      </section>
+
+      <!-- Tab 5: Publish & Backup -->
+      <section class="panel" data-panel="publish" hidden>
+        <h2>Publish &amp; Backup</h2>
+        <p class="panel-sub">Preview locally or export <code>site-data.json</code> to publish permanently to GitHub Pages.</p>
+
+        <div class="publish-grid">
+          <div class="publish-card">
+            <h3>1. Save Preview Locally</h3>
+            <p>Stores changes in this browser so you can open the main site and check everything immediately.</p>
+            <button type="button" class="btn btn-crimson" data-save>Save Preview</button>
+          </div>
+
+          <div class="publish-card">
+            <h3>2. Download <code>site-data.json</code></h3>
+            <p>Download your updated data file. Place it at <code>public/data/site-data.json</code> and push to GitHub to publish for everyone.</p>
+            <button type="button" class="btn btn-gold" id="btn-download-json">Download JSON</button>
+          </div>
+
+          <div class="publish-card">
+            <h3>3. Copy JSON</h3>
+            <p>Copy all site data to your clipboard to paste directly into GitHub’s web editor or send to your developer.</p>
+            <button type="button" class="btn btn-outline" id="btn-copy-json">Copy JSON</button>
+          </div>
+
+          <div class="publish-card">
+            <h3>4. Import JSON Backup</h3>
+            <p>Load a previously saved <code>site-data.json</code> file back into this editor.</p>
+            <label class="btn btn-outline" style="cursor: pointer;">
+              Choose JSON File
+              <input type="file" id="input-import-json" accept="application/json,.json" hidden />
+            </label>
+          </div>
+
+          <div class="publish-card">
+            <h3>5. Reset to Defaults</h3>
+            <p>Clears local draft overrides in this browser and reloads the published site data.</p>
+            <button type="button" class="btn btn-danger" id="btn-reset-defaults">Reset Local Draft</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div class="toast" id="admin-toast" hidden></div>
+
+  </body>
+</html>

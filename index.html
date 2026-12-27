@@ -14,12 +14,13 @@
       href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
-    <script type="module" crossorigin src="./assets/index-Cma92zQ_.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-p-MzD7g-.css">
+    <script type="module" crossorigin src="./assets/main-B9GajaUZ.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/storeData-CWIDweAE.js">
+    <link rel="stylesheet" crossorigin href="./assets/main-p-MzD7g-.css">
   </head>
   <body>
     <!-- Top Location Strip -->
-    <div class="top-strip">
+    <div class="top-strip" id="top-strip">
       Cake Avenue Karuna Sweets &bull; Bus Stand, <strong>Vaniyambadi</strong>
     </div>
 
@@ -29,8 +30,8 @@
         <a href="#top" class="brand-link" aria-label="Cake Avenue Karuna Sweets home">
           <span class="brand-dot" aria-hidden="true"></span>
           <span class="brand-text">
-            <strong>Cake Avenue</strong>
-            <small>Karuna Sweets</small>
+            <strong id="header-brand-name">Cake Avenue</strong>
+            <small id="header-brand-sub">Karuna Sweets</small>
           </span>
         </a>
 
@@ -49,9 +50,9 @@
       <section class="hero">
         <div class="container hero-grid">
           <div>
-            <span class="eyebrow">Bus Stand, <strong style="font-weight: 800;">Vaniyambadi</strong></span>
-            <h1>Welcome to <span>Cake Avenue Karuna Sweets</span></h1>
-            <p class="hero-lead">
+            <span class="eyebrow" id="hero-eyebrow">Bus Stand, <strong style="font-weight: 800;">Vaniyambadi</strong></span>
+            <h1 id="hero-heading">Welcome to <span>Cake Avenue Karuna Sweets</span></h1>
+            <p class="hero-lead" id="hero-lead">
               A warm neighborhood cake and sweet counter at <strong>Bus Stand, Vaniyambadi</strong>,
               bringing together celebration cakes, classic Indian sweets, milk pedas, crispy mixture
               &amp; pakoda, murukku, and bakery rusks.
@@ -122,7 +123,7 @@
             </p>
           </div>
 
-          <div class="goodwords-grid">
+          <div class="goodwords-grid" id="goodwords-grid">
             <article class="quote-card">
               <span class="quote-accent" aria-hidden="true">&ldquo;</span>
               <h3>Sweetness for Every Moment</h3>
@@ -228,9 +229,9 @@
 
               <div class="visit-info-box">
               <strong>Cake Avenue Karuna Sweets</strong>
-              <span>6, CN Annadurai Rd, Near Bus Stand, <strong>Vaniyambadi</strong> 635751</span>
+              <span id="visit-address">6, CN Annadurai Rd, Near Bus Stand, <strong>Vaniyambadi</strong> 635751</span>
               <span style="color: var(--ink-muted); font-size: 0.84rem; margin-top: 4px;">
-                Call: <a href="tel:+919043084545" style="color: var(--crimson); font-weight: 600; text-decoration: none;">090430 84545</a> &bull; Daily: 8:30 AM &ndash; 10:00 PM
+                Call: <a id="visit-phone" href="tel:+919043084545" style="color: var(--crimson); font-weight: 600; text-decoration: none;">090430 84545</a> &bull; <span id="visit-hours">Daily: 8:30 AM &ndash; 10:00 PM</span>
               </span>
             </div>
           </div>
@@ -390,6 +391,7 @@
             <a href="#catalogue">Catalogue</a>
             <a href="#reviews">Google Reviews</a>
             <a href="#contact">Contact &amp; Address</a>
+            <a href="./admin.html">Admin Editor</a>
           </div>
           <div>
             <h4>Ordering Notice</h4>
